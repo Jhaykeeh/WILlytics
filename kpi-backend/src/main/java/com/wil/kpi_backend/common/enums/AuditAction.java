@@ -1,0 +1,22 @@
+package com.wil.kpi_backend.common.enums;
+
+public enum AuditAction {
+    LOGIN,
+    LOGIN_FAILED,
+    LOGOUT,
+    USER_CREATE,
+    USER_UPDATE,
+    USER_DEACTIVATE,
+    USER_ACTIVATE,
+    PASSWORD_CHANGE,
+    CONFIG_CHANGE,
+    KPI_CREATE,
+    KPI_UPDATE,
+    KPI_ARCHIVE,
+    KPI_ROLLOVER,
+    CHECKIN_SUBMIT,
+    CHECKIN_REVIEW,
+    REPORT_EXPORT,
+    RECOMMENDATION_APPROVE,
+    ACTION_PLAN_UPDATE
+}

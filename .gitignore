@@ -1,0 +1,24 @@
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+**/application-local.properties
+**/application-*.local.properties
+**/*.pem
+**/*.key
+
+# Build output and dependencies
+**/target/
+**/node_modules/
+**/dist/
+**/build/
+**/*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+**/.idea/
+**/.vscode/
