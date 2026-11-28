@@ -7,8 +7,15 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenResolv
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+import java.util.Set;
+
 @Component
 public class CookieBearerTokenResolver implements BearerTokenResolver {
+
+    private static final Set<String> PUBLIC_AUTH_PATHS = Set.of(
+            "/api/v1/auth/login",
+            "/api/v1/auth/forgot-password",
+            "/api/v1/auth/reset-password");
 
     private final AuthProperties properties;
 
@@ -18,6 +25,11 @@ public class CookieBearerTokenResolver implements BearerTokenResolver {
 
     @Override
     public String resolve(HttpServletRequest request) {
+        // A stale or revoked session cookie must not block the public sign-in and recovery endpoints.
+        if (PUBLIC_AUTH_PATHS.contains(request.getRequestURI())) {
+            return null;
+        }
+
         Cookie[] cookies = request.getCookies();
         if (cookies != null) {
             for (Cookie cookie : cookies) {
