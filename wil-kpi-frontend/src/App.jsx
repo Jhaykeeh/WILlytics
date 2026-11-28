@@ -8,6 +8,7 @@ import AnalyticsPage from './pages/AnalyticsPage'
 import AssignedKpisPage from './pages/AssignedKpisPage'
 import ChangePasswordPage from './pages/ChangePasswordPage'
 import DashboardPage from './pages/DashboardPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import HomePage from './pages/HomePage'
 import KpiBuilderPage from './pages/KpiBuilderPage'
 import LoginPage from './pages/LoginPage'
@@ -15,6 +16,7 @@ import MonitoringPage from './pages/MonitoringPage'
 import MyCheckinsPage from './pages/MyCheckinsPage'
 import NotFoundPage from './pages/NotFoundPage'
 import RecommendationsPage from './pages/RecommendationsPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 import ReportsPage from './pages/ReportsPage'
 import ReviewPage from './pages/ReviewPage'
 import SettingsPage from './pages/SettingsPage'
@@ -30,6 +32,8 @@ function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/app" replace />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
           <Route element={<ProtectedRoute />}>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import useAuth from '../auth/useAuth'
 
 const ERROR_MESSAGES = {
@@ -112,6 +112,10 @@ export default function LoginPage() {
               {submitting ? 'Signing in...' : 'Log in'}
             </button>
           </form>
+
+          <p className="login-note">
+            <Link to="/forgot-password">Forgot your password?</Link>
+          </p>
 
           <p className="login-note">Access is restricted to authorized WIL personnel.</p>
         </div>
