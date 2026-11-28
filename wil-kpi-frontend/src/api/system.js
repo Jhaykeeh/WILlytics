@@ -87,6 +87,10 @@ export function updateAlertRules(payload) {
   return apiFetch('/v1/alerts/rules', { method: 'PUT', body: JSON.stringify(payload) })
 }
 
+export function runAlertCheck() {
+  return apiFetch('/v1/alerts/run', { method: 'POST' })
+}
+
 export function getNotifications() {
   return apiFetch('/v1/alerts/notifications')
 }

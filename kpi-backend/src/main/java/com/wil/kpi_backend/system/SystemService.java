@@ -652,7 +652,8 @@ public class SystemService {
         return findActionPlans(id).stream().findFirst().orElseThrow(() -> notFound("Action plan not found"));
     }
 
-    private SystemDtos.KpiStatusDto evaluate(SystemDtos.KpiDto kpi, SystemDtos.StatusRuleDto rules) {
+    // Pure calculation: it writes nothing. History and alerts are recorded by AlertEngine.
+    SystemDtos.KpiStatusDto evaluate(SystemDtos.KpiDto kpi, SystemDtos.StatusRuleDto rules) {
         CycleDates dates = cycleDates(kpi.cycleId());
         BigDecimal expected = expectedRate(dates.startDate(), dates.endDate());
         BigDecimal actual = jdbc.query("""
@@ -678,35 +679,6 @@ public class SystemService {
         }
         boolean completed = actual != null && actual.compareTo(HUNDRED) >= 0;
         boolean missed = expected.compareTo(HUNDRED) >= 0 && (actual == null || actual.compareTo(HUNDRED) < 0);
-        String storedStatus = "NO_DATA".equals(status) ? "ON_TRACK" : status;
-        jdbc.update("""
-                INSERT INTO kpi_status_history (kpi_id, expected_rate, actual_rate, status, completed, missed, no_data, overdue)
-                VALUES (:kpiId, :expected, :actual, :status, :completed, :missed, :noData, :overdue)
-                """, new MapSqlParameterSource()
-                .addValue("kpiId", kpi.id())
-                .addValue("expected", expected)
-                .addValue("actual", actual)
-                .addValue("status", storedStatus)
-                .addValue("completed", completed)
-                .addValue("missed", missed)
-                .addValue("noData", noData)
-                .addValue("overdue", overdue));
-        if ("AT_RISK".equals(status) || "OFF_TRACK".equals(status)) {
-            String dedup = "STATUS:" + kpi.id() + ":" + status + ":" + LocalDate.now();
-            for (UUID owner : kpi.ownerIds()) {
-                jdbc.update("""
-                        INSERT INTO notifications (notification_id, recipient_id, kpi_id, kind, message, dedup_key)
-                        VALUES (:id, :recipient, :kpiId, :kind, :message, :dedup)
-                        ON CONFLICT (dedup_key) DO NOTHING
-                        """, new MapSqlParameterSource()
-                        .addValue("id", UUID.randomUUID())
-                        .addValue("recipient", owner)
-                        .addValue("kpiId", kpi.id())
-                        .addValue("kind", status)
-                        .addValue("message", kpi.name() + " is " + status.replace('_', ' ').toLowerCase())
-                        .addValue("dedup", dedup + ":" + owner));
-            }
-        }
         return new SystemDtos.KpiStatusDto(kpi.id(), kpi.name(), kpi.cycleId(), kpi.cycleName(), kpi.categoryId(),
                 kpi.categoryName(), kpi.target(), kpi.weight(), expected, actual, status, completed, missed, noData,
                 overdue, Instant.now(), kpi.ownerNames());
