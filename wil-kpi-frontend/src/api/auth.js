@@ -23,3 +23,17 @@ export function logout() {
 export function getCurrentUser() {
   return apiFetch('/v1/auth/me')
 }
+
+export function forgotPassword(email) {
+  return apiFetch('/v1/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  })
+}
+
+export function resetPassword({ token, newPassword }) {
+  return apiFetch('/v1/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ token, newPassword }),
+  })
+}
