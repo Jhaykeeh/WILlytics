@@ -1,6 +1,6 @@
 import { BellRing, CheckCheck, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { getAlertRules, getNotifications, markNotificationRead, updateAlertRules } from '../api/system'
+import { getAlertRules, getNotifications, markNotificationRead, runAlertCheck, updateAlertRules } from '../api/system'
 import useAuth from '../auth/useAuth'
 import PageHeader from '../components/PageHeader'
 import StatusBadge from '../components/StatusBadge'
@@ -12,6 +12,7 @@ export default function AlertsPage() {
   const [notifications, setNotifications] = useState([])
   const [error, setError] = useState(null)
   const [success, setSuccess] = useState('')
+  const [running, setRunning] = useState(false)
 
   useEffect(() => {
     Promise.all([getAlertRules(), getNotifications()])
@@ -45,6 +46,24 @@ export default function AlertsPage() {
     }
   }
 
+  async function handleRun() {
+    setError(null)
+    setSuccess('')
+    setRunning(true)
+    try {
+      const result = await runAlertCheck()
+      setNotifications(await getNotifications())
+      setSuccess(
+        `Check complete: ${result.kpisEvaluated} KPIs evaluated, ${result.statusAlerts} status alerts, ` +
+          `${result.reminders} reminders, ${result.emailsSent} emails sent.`,
+      )
+    } catch (err) {
+      setError(err)
+    } finally {
+      setRunning(false)
+    }
+  }
+
   async function handleRead(id) {
     try {
       await markNotificationRead(id)
@@ -63,12 +82,19 @@ export default function AlertsPage() {
       <PageHeader
         eyebrow="Alerting"
         title="Alerts"
-        description="Thresholds are applied when monitoring is evaluated."
+        description="KPIs are evaluated daily. Alerts are sent only when a KPI worsens to At Risk or Off Track."
         actions={
-          <span className="source-badge">
-            <BellRing size={13} />
-            {unread} unread
-          </span>
+          <>
+            {canEditRules && (
+              <button type="button" className="button secondary" onClick={handleRun} disabled={running}>
+                {running ? 'Running...' : 'Run check now'}
+              </button>
+            )}
+            <span className="source-badge">
+              <BellRing size={13} />
+              {unread} unread
+            </span>
+          </>
         }
       />
 

@@ -28,12 +28,18 @@ public class EmailService {
         this.from = from;
     }
 
+    /** Sends in the background and never throws. Use when the caller does not need to know the outcome. */
     @Async
     public void send(String to, String subject, String body) {
+        sendNow(to, subject, body);
+    }
+
+    /** Sends immediately and reports whether the mail server accepted the message. */
+    public boolean sendNow(String to, String subject, String body) {
         JavaMailSender sender = mailSenderProvider.getIfAvailable();
         if (sender == null) {
             log.warn("Email not sent: no mail sender is configured.");
-            return;
+            return false;
         }
         try {
             SimpleMailMessage message = new SimpleMailMessage();
@@ -44,8 +50,10 @@ public class EmailService {
             message.setSubject(subject);
             message.setText(body);
             sender.send(message);
+            return true;
         } catch (MailException ex) {
             log.error("Failed to send email: {}", ex.getMessage());
+            return false;
         }
     }
 }
