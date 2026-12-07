@@ -126,6 +126,34 @@ export async function downloadReport(params = {}) {
   URL.revokeObjectURL(url)
 }
 
+export async function downloadReportPdf(params = {}) {
+  const response = await fetch(`${API_BASE_URL}/v1/reports/export/pdf${toQuery(params)}`, {
+    credentials: 'include',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+  })
+  if (!response.ok) {
+    let message = 'Unable to export PDF report'
+    try {
+      const payload = await response.json()
+      if (payload?.message) {
+        message = payload.message
+      }
+    } catch {
+      // Response was not JSON; keep the default message.
+    }
+    throw new Error(message)
+  }
+  const blob = await response.blob()
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = `wil-kpi-report-${new Date().toLocaleDateString('en-CA')}.pdf`
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
+}
+
 function toQuery(params) {
   const query = new URLSearchParams()
   Object.entries(params).forEach(([key, value]) => {

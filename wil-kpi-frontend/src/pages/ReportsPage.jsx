@@ -1,6 +1,6 @@
-import { Download, FileBarChart, RefreshCw } from 'lucide-react'
+import { Download, FileBarChart, FileText, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
-import { downloadReport, getDashboard, getReport } from '../api/system'
+import { downloadReport, downloadReportPdf, getDashboard, getReport } from '../api/system'
 import EmptyState from '../components/EmptyState'
 import MetricCard from '../components/MetricCard'
 import PageHeader from '../components/PageHeader'
@@ -13,6 +13,7 @@ const STATUSES = ['ON_TRACK', 'AT_RISK', 'OFF_TRACK', 'NO_DATA']
 export default function ReportsPage() {
   const { cycles, categories } = useMetadata()
   const [filters, setFilters] = useState({ cycleId: '', categoryId: '', status: '' })
+  const [pdfExporting, setPdfExporting] = useState(false)
   const { data, error, loading, reload, setError } = useApiData(
     () =>
       Promise.all([
@@ -35,6 +36,18 @@ export default function ReportsPage() {
     }
   }
 
+  async function handleExportPdf() {
+    setError(null)
+    setPdfExporting(true)
+    try {
+      await downloadReportPdf(filters)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setPdfExporting(false)
+    }
+  }
+
   const rows = data?.report.rows || []
   const counts = STATUSES.map((status) => ({
     status,
@@ -46,7 +59,7 @@ export default function ReportsPage() {
       <PageHeader
         eyebrow="Reporting"
         title="Reports"
-        description="Preview current results and export a CSV snapshot for stakeholders."
+        description="Preview current results and export a CSV or PDF snapshot for stakeholders."
         actions={
           <>
             <button type="button" className="button secondary" onClick={reload}>
@@ -56,6 +69,15 @@ export default function ReportsPage() {
             <button type="button" className="button primary" onClick={handleExport}>
               <Download size={15} />
               Export CSV
+            </button>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={handleExportPdf}
+              disabled={pdfExporting || loading || rows.length === 0}
+            >
+              <FileText size={15} />
+              {pdfExporting ? 'Generating…' : 'Export PDF'}
             </button>
           </>
         }
