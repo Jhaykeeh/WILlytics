@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -190,5 +191,19 @@ public class SystemController {
     public SystemDtos.ActionPlanDto updateActionPlan(@PathVariable UUID id,
                                                       @Valid @RequestBody SystemDtos.ActionPlanStatusRequest request) {
         return service.updateActionPlan(id, request);
+    }
+    
+    @GetMapping("/reports/export/pdf")
+    public ResponseEntity<byte[]> exportPdf(
+            @RequestParam(required = false) UUID cycleId,
+            @RequestParam(required = false) UUID categoryId,
+            @RequestParam(required = false) String status
+    ) {
+        byte[] pdf = service.exportPdf(cycleId, categoryId, status);
+        String filename = "wil-kpi-report-" + LocalDate.now(PdfReportExporter.REPORT_ZONE) + ".pdf";
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
     }
 }

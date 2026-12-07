@@ -215,6 +215,31 @@ public final class SystemDtos {
     public record ReportPreviewDto(List<ReportRowDto> rows, int total) {
     }
 
+    public record ReportPdfRowDto(
+        String kpiName,
+        String cycleName,
+        String categoryName,
+        String type,
+        String target,
+        String weight,
+        String actualRate,
+        String expectedRate,
+        String status,
+        String owners,
+        List<String> evidenceRefs,
+        String rootCauseSummary
+        ) {
+        }
+
+        public record ReportPdfDto(
+                Instant generatedAt,
+                String cycleLabel,
+                String categoryLabel,
+                String statusLabel,
+                List<ReportPdfRowDto> rows
+        ) {
+        }
+
     public record StatusHistoryDto(
             UUID id,
             UUID kpiId,
